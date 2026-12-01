@@ -16,7 +16,7 @@
 
 ## Конфигурация инструментов
 
-**`pyproject.toml`:**
+
 ```toml
 [tool.black]
 line-length = 88
@@ -33,12 +33,11 @@ python_files = ["test_*.py"]
 python_functions = ["test_*"]
 addopts = "-v --tb=short"
 pythonpath = ["."]
-ini
+
 [flake8]
 max-line-length = 88
 extend-ignore = E203, W503
 exclude = .git,__pycache__,build,dist,.venv,venv
-E203, W503 отключены, потому что конфликтуют с black (black ставит пробел перед : в срезах намеренно).
 
 Тесты
 Всего 10 тестов:
