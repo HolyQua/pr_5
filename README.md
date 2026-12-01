@@ -1,8 +1,24 @@
+markdown
 # Практическое занятие №5. Автоматический QA (pytest, линтеры, форматеры)
 
-**Цель:** настроить среду автоматического контроля качества Python-проекта: pytest, black, isort, flake8, pre-commit.
+**Цель:** настроить среду автоматического контроля качества Python-проекта: тесты на pytest, линтеры и форматтеры (black, isort, flake8), их автоматический запуск перед коммитом через pre-commit.
 
-**Среда:** Python 3.10+, Windows 11 + Git Bash.
+**Среда:** Python 3.9.13, Windows 11 + Git Bash, pytest 8.4.2, pytest-cov 7.1.0.
+
+## Структура проекта
+pr_5/
+├── src/
+│ └── main.py # FastAPI-приложение QA Demo
+├── tests/
+│ └── test_main.py # 10 тестов
+├── pyproject.toml # конфиги black, isort, pytest
+├── .flake8 # конфиг flake8
+├── .pre-commit-config.yaml # хуки pre-commit
+├── .gitignore # venv/, pycache/, htmlcov/, *.log
+└── htmlcov/index.html # HTML-отчёт покрытия (не коммитится)
+
+text
+
 ## Эндпоинты приложения
 
 | Метод | Путь | Назначение | Код |
@@ -16,6 +32,9 @@
 
 ## Конфигурация инструментов
 
+**`pyproject.toml`:**
+
+```toml
 [tool.black]
 line-length = 88
 target-version = ["py310"]
@@ -31,11 +50,16 @@ python_files = ["test_*.py"]
 python_functions = ["test_*"]
 addopts = "-v --tb=short"
 pythonpath = ["."]
+pythonpath = ["."] — добавка к методичке: без неё импорт from src.main import app в тестах не работает (ModuleNotFoundError).
 
+.flake8:
+
+ini
 [flake8]
 max-line-length = 88
 extend-ignore = E203, W503
 exclude = .git,__pycache__,build,dist,.venv,venv
+E203, W503 отключены, потому что конфликтуют с black (black ставит пробел перед : в срезах намеренно).
 
 Тесты
 Всего 10 тестов:
@@ -51,6 +75,8 @@ test_get_non_existent_item	404 и detail: "Item not found"
 test_get_all_items	список из 2 элементов
 test_delete_item	успешное удаление + 404 после (Задание 1)
 test_delete_non_existent_item	404 при удалении несуществующего (Задание 1)
+Фикстура @pytest.fixture(autouse=True) clean_db очищает items_db до и после каждого теста — тесты самодостаточны и не зависят от порядка запуска.
+
 Результат pytest
 text
 tests/test_main.py::test_root PASSED                                     [ 10%]
@@ -97,8 +123,13 @@ check json...........................................(no files to check)Skipped
 black....................................................................Passed
 isort (python)...........................................................Passed
 flake8...................................................................Passed
+check-json — Skipped (нет .json файлов в проекте). Это не ошибка: хук запускается только на *.json и сейчас не нашёл что проверять. При появлении любого JSON-файла хук автоматически включится.
+
+При коммите pre-commit срабатывает автоматически — в логе git commit видно, что хуки запускаются и не пропускают коммит с «плохим» кодом.
+
 Выполненные задания
 Задание 1. Эндпоинт DELETE с тестами.
+
 Добавлен DELETE /items/{name} в src/main.py и два теста:
 
 test_delete_item — создаёт Laptop, удаляет, проверяет 200 и сообщение "Item Laptop deleted", затем GET /items/Laptop возвращает 404;
@@ -112,7 +143,22 @@ isort уже был в базовом конфиге (методичка) — о
 добавлен check-json из pre-commit-hooks — проверяет валидность всех *.json файлов.
 
 Задание 3. Параметризованный тест.
+
 test_create_item переписан на @pytest.mark.parametrize с тремя наборами данных (Laptop/Phone/Tablet). В выводе pytest видно три запуска: test_create_item[item_data0-...], [item_data1-...], [item_data2-...].
+
+Запуск
+bash
+# активировать venv
+source venv/Scripts/activate
+
+# тесты
+pytest
+
+# покрытие
+pytest --cov=src --cov-report=term-missing --cov-report=html -q
+
+# хуки вручную
+pre-commit run --all-files
 Вывод
 Настроен полный цикл автоматического QA для Python-проекта:
 
@@ -129,4 +175,3 @@ test_create_item переписан на @pytest.mark.parametrize с тремя 
 задания 1–3 выполнены: DELETE-эндпоинт с тестами, check-json хук, параметризованный тест.
 
 Полученные навыки: написание unit-тестов с TestClient, параметризация через @pytest.mark.parametrize, использование фикстур, настройка pyproject.toml/.flake8/.pre-commit-config.yaml, измерение покрытия через pytest-cov, интеграция линтеров и форматтеров в git-хуки.
-ENDOFREADME
