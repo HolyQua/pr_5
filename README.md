@@ -16,8 +16,6 @@
 
 ## Конфигурация инструментов
 
-
-```toml
 [tool.black]
 line-length = 88
 target-version = ["py310"]
