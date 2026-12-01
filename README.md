@@ -16,7 +16,7 @@ pr_5/
 ├── .flake8                 # конфиг flake8
 ├── .pre-commit-config.yaml # хуки pre-commit
 ├── .gitignore              # venv/, __pycache__/, htmlcov/, *.log
-└── htmlcov/index.html      # HTML-отчёт покрытия (не коммитится)
+
 ```
 
 ## Эндпоинты приложения
